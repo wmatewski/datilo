@@ -1,6 +1,7 @@
 .env
 web/node_modules/
 web/dist/
+web/site-dist/
 data/
 state/
 *.db

@@ -8,6 +8,26 @@ This is an early development build. Do not expose it to the public internet or u
 - A browser-trusted HTTPS address for normal use; first-run setup may instead use an isolated trusted LAN.
 - Persistent Docker storage for the database, user files, and connector state.
 
+## One-command Docker installer
+
+The [Datilo installer](https://wmatewski.github.io/datilo/install.sh) supports Linux and macOS with `curl`, Docker Engine, and Docker Compose v2. It downloads the latest matching `compose.yaml`, selects the most recent image from the requested channel, starts Datilo and the optional connector profile, and prints `http://localhost:8080` plus the detected LAN address for setup.
+
+Install the latest successful beta build:
+
+```sh
+curl -fsSL https://wmatewski.github.io/datilo/install.sh | sh -s -- --channel=beta
+```
+
+Install the latest published stable release:
+
+```sh
+curl -fsSL https://wmatewski.github.io/datilo/install.sh | sh -s -- --channel=stable
+```
+
+The default installation directory is `./datilo`. Set `DATILO_INSTALL_DIR=/path` to choose another directory, or `DATILO_HTTP_PORT=8081` to choose another LAN port. The installer stores the exact image tag in `.env`, so restarting the server does not silently change versions. Run the installer again to update; it preserves Docker volumes. First setup is HTTP-only on a trusted isolated LAN, then all app use requires HTTPS.
+
+The project website detects the browser language (Polish/English) and color scheme and provides the current beta/stable version and channel-specific install command: [wmatewski.github.io/datilo](https://wmatewski.github.io/datilo/).
+
 ## Option A: trusted certificate for LAN access
 
 Create a certificate with the server's IP address or local DNS name in its subject alternative names, and install its issuing CA on the browser device. Place the certificate and key in a protected directory on the Docker host. Then:
@@ -64,6 +84,8 @@ npm run dev
 ```
 
 The Vite dev server proxies `/api` to `http://localhost:8080`, but backend app routes still reject plain HTTP. For local work, use the TLS Compose overlay or a local HTTPS reverse proxy from one of the trusted connector addresses. To build the embedded UI, run `npm run build`, then build the Go binary with Go 1.26 or newer.
+
+To preview the bilingual static project website locally, run `npm run dev:site` and open `http://localhost:5174`. Build the static GitHub Pages artifact with `npm run build:site`; it is emitted to `web/site-dist` and deployed automatically after changes reach `main`.
 
 ## Persistent data and upgrades
 

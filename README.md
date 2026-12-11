@@ -20,19 +20,36 @@ See the [installation guide](docs/install.md) for each setup path. Remote connec
 - Separate persistent volumes for application state, user files, and connector state; read-only non-root application container.
 - English and Polish UI, with light/dark/system appearance.
 
-This remains a development build. Mount identity validation, durable filesystem/database reconciliation, coordinated backups, password recovery, full admin policy, and CI/release publishing still need work. Review [known gaps](docs/implementation-status.md) before relying on it.
+This remains a development build. Mount identity validation, durable filesystem/database reconciliation, coordinated backups, password recovery, and full admin policy still need work. CI, container-release and Pages workflows are configured but need their first successful hosted runs. Review [known gaps](docs/implementation-status.md) before relying on it.
 
 ## Start
 
-For a trusted LAN certificate:
+Install the newest beta build with Docker Compose:
 
 ```sh
-cp .env.example .env
-# Set certificate paths in .env.
-docker compose -f compose.yaml -f compose.tls.yaml up --build -d
+curl -fsSL https://wmatewski.github.io/datilo/install.sh | sh -s -- --channel=beta
 ```
 
-For Tailscale or Cloudflare Tunnel, see the CLI and HTTPS setup steps in [docs/install.md](docs/install.md).
+The installer starts Datilo with the Tailscale and Cloudflare connectors and prints a local setup URL. After the first administrator is created, all browser access requires HTTPS. To install the newest stable release, use `--channel=stable`.
+
+For a source checkout and trusted LAN certificate:
+
+```sh
+git clone https://github.com/wmatewski/datilo.git
+cd datilo
+cp .env.example .env
+# Set certificate paths in .env.
+docker compose -f compose.yaml -f compose.dev.yaml -f compose.tls.yaml up --build -d
+```
+
+## Project website and documentation
+
+- [Datilo website](https://wmatewski.github.io/datilo/)
+- [Quick-start and full installation guide](https://wmatewski.github.io/datilo/#/docs/quick-start)
+- [HTTPS and security guide](https://wmatewski.github.io/datilo/#/docs/security)
+- [Tailscale setup](https://wmatewski.github.io/datilo/#/docs/tailscale)
+- [Cloudflare Tunnel setup](https://wmatewski.github.io/datilo/#/docs/cloudflare)
+- [All project documentation](docs/)
 
 ## Project documents
 

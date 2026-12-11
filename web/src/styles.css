@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@source "./components";
+@source "./site";
+@source "../site";
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

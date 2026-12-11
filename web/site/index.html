@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Datilo is a private file cloud that runs on your server. Your files, your server, your rules." />
+    <title>Datilo — Your files. Your server. Your rules.</title>
+    <script>
+      (() => {
+        const savedTheme = localStorage.getItem('datilo-site-theme');
+        const theme = savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        const savedLanguage = localStorage.getItem('datilo-site-language');
+        document.documentElement.lang = savedLanguage || (navigator.language.toLowerCase().startsWith('pl') ? 'pl' : 'en');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
