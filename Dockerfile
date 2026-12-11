@@ -7,7 +7,7 @@ RUN npm run build
 
 FROM tailscale/tailscale:v1.106.4 AS tailscale-cli
 
-FROM golang:1.26.12-alpine AS server-build
+FROM golang:1.27.4-alpine AS server-build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

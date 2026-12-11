@@ -1,4 +1,4 @@
-FROM golang:1.26.12-alpine AS supervisor-build
+FROM golang:1.27.4-alpine AS supervisor-build
 WORKDIR /src
 COPY cmd/cloudflared-supervisor/ ./
 RUN GO111MODULE=off CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/datilo-cloudflared-supervisor .
