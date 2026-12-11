@@ -35,7 +35,7 @@ Create a certificate with the server's IP address or local DNS name in its subje
 ```sh
 cp .env.example .env
 # Edit DATILO_TLS_CERT_FILE and DATILO_TLS_KEY_FILE to the real host paths.
-docker compose -f compose.yaml -f compose.tls.yaml up --build -d
+docker compose -f compose.yaml -f compose.dev.yaml -f compose.tls.yaml up --build -d
 ```
 
 Open `https://<server-lan-name-or-ip>:8443` and create the administrator. The browser must trust the certificate; do not bypass certificate warnings.
@@ -49,8 +49,8 @@ If you do not have a certificate or tunnel ready yet, start the default Compose 
 Start the optional connector profile and the app:
 
 ```sh
-docker compose --profile remote-access up --build -d
-docker compose exec datilo /datilo tailscale setup
+docker compose -f compose.yaml -f compose.dev.yaml --profile remote-access up --build -d
+docker compose -f compose.yaml -f compose.dev.yaml exec datilo /datilo tailscale setup
 ```
 
 Open the one-time Tailscale login URL printed by the command and approve the device in your tailnet. Then run the command again; it configures Tailscale Serve to proxy to Datilo over HTTPS. Enable HTTPS certificates in Tailscale DNS settings if required by your tailnet, then use the device's `https://…ts.net` address. Create the initial administrator through that HTTPS address.
@@ -62,13 +62,13 @@ The Tailscale service uses userspace networking and persistent state. It does no
 Create a remotely managed Cloudflare Tunnel and configure its public hostname to route to `http://datilo:8080`. Start the connector profile:
 
 ```sh
-docker compose --profile remote-access up --build -d
+docker compose -f compose.yaml -f compose.dev.yaml --profile remote-access up --build -d
 ```
 
 For first setup without another HTTPS address, store the token from an interactive host terminal. The token prompt does not echo input:
 
 ```sh
-docker compose exec -it datilo /datilo cloudflare setup
+docker compose -f compose.yaml -f compose.dev.yaml exec -it datilo /datilo cloudflare setup
 ```
 
 The running `cloudflared` supervisor detects the protected token file and starts the tunnel. Open the public hostname over HTTPS and create the initial administrator. Alternatively, create the administrator using the limited HTTP LAN setup or through a trusted LAN certificate, establish HTTPS, and then enter the tunnel token under **Connections** in Datilo. That form accepts the token only over HTTPS.
