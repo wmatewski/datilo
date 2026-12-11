@@ -1,0 +1,98 @@
+services:
+  datilo:
+    build: .
+    image: datilo:dev
+    restart: unless-stopped
+    ports:
+      - "${DATILO_HTTP_PORT:-8080}:8080"
+    environment:
+      DATILO_ADDR: ":8080"
+      DATILO_STATE_DIR: /state
+      DATILO_DATA_DIR: /data
+      DATILO_CONNECTOR_DIR: /run/datilo-connectors
+      DATILO_TRUSTED_PROXY_IPS: 172.30.40.2,172.30.40.3
+      DATILO_TAILSCALE_SOCKET: /run/tailscale/tailscaled.sock
+    volumes:
+      - datilo_state:/state
+      - datilo_data:/data
+      - datilo_connectors:/run/datilo-connectors
+      - tailscale_run:/run/tailscale
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    group_add:
+      - "0"
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    healthcheck:
+      test: ["CMD", "/datilo", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      default: {}
+      remote_access:
+        ipv4_address: 172.30.40.4
+
+  tailscale:
+    image: tailscale/tailscale:v1.106.4
+    profiles: [remote-access]
+    restart: unless-stopped
+    environment:
+      TS_USERSPACE: "true"
+      TS_AUTH_ONCE: "true"
+      TS_HOSTNAME: datilo
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SOCKET: /var/run/tailscale/tailscaled.sock
+      TS_EXTRA_ARGS: --accept-dns=false
+    volumes:
+      - tailscale_state:/var/lib/tailscale
+      - tailscale_run:/var/run/tailscale
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    networks:
+      remote_access:
+        ipv4_address: 172.30.40.3
+
+  cloudflared:
+    build:
+      context: .
+      dockerfile: Dockerfile.cloudflared
+    image: datilo-cloudflared:dev
+    command: []
+    profiles: [remote-access]
+    restart: unless-stopped
+    environment:
+      DATILO_CLOUDFLARE_TOKEN_FILE: /run/datilo-connectors/cloudflare.token
+    volumes:
+      - datilo_connectors:/run/datilo-connectors:ro
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    networks:
+      remote_access:
+        ipv4_address: 172.30.40.2
+
+volumes:
+  datilo_state:
+  datilo_data:
+  datilo_connectors:
+  tailscale_state:
+  tailscale_run:
+
+networks:
+  remote_access:
+    ipam:
+      config:
+        - subnet: 172.30.40.0/24

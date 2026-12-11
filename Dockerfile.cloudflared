@@ -1,0 +1,9 @@
+FROM golang:1.26.12-alpine AS supervisor-build
+WORKDIR /src
+COPY cmd/cloudflared-supervisor/ ./
+RUN GO111MODULE=off CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/datilo-cloudflared-supervisor .
+
+FROM cloudflare/cloudflared:2026.12.0
+COPY --from=supervisor-build /out/datilo-cloudflared-supervisor /datilo-cloudflared-supervisor
+USER 65532:65532
+ENTRYPOINT ["/datilo-cloudflared-supervisor"]

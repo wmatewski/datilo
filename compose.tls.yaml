@@ -1,0 +1,17 @@
+services:
+  datilo:
+    ports:
+      - "${DATILO_HTTPS_PORT:-8443}:8443"
+    environment:
+      DATILO_HTTPS_ADDR: ":8443"
+      DATILO_TLS_CERT: /run/secrets/tls_cert
+      DATILO_TLS_KEY: /run/secrets/tls_key
+    secrets:
+      - tls_cert
+      - tls_key
+
+secrets:
+  tls_cert:
+    file: ${DATILO_TLS_CERT_FILE:-./secrets/tls.crt}
+  tls_key:
+    file: ${DATILO_TLS_KEY_FILE:-./secrets/tls.key}
