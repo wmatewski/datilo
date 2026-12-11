@@ -1,0 +1,12 @@
+services:
+  datilo:
+    build: .
+    image: datilo:dev
+    pull_policy: build
+
+  cloudflared:
+    build:
+      context: .
+      dockerfile: Dockerfile.cloudflared
+    image: datilo-cloudflared:dev
+    pull_policy: build

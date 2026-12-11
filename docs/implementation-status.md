@@ -11,13 +11,16 @@ Updated: 2026-12-11. This file records current code, not the full product target
 - Cloudflare Tunnel supervisor in a versioned container image. The bootstrap UI can accept a tunnel token over the explicitly limited setup connection; post-setup connector changes require HTTPS. The token is stored with restrictive permissions in a dedicated connector volume, and the CLI accepts it without terminal echo. It is never stored in SQLite or application logs.
 - Per-user filesystem namespaces using Go `os.Root`, folder creation, bounded uploads, downloads, rename/move APIs, and trash/restore APIs.
 - Responsive file manager, login, first-run setup, user administration, and connection settings composed from official shadcn/ui components.
+- Bilingual project website and detailed Polish/English operational documentation. GitHub Actions build and deploy it to GitHub Pages, with browser-detected language/theme and live stable/beta version data.
+- `install.sh --channel=beta|stable` selects a published image, downloads the matching Compose file, starts the app and remote-access connectors, and prints the local setup address.
+- GitHub Actions workflows publish immutable SHA-pinned beta images after successful main CI and versioned stable images for published non-prerelease releases. Images include SBOM and provenance attestations.
 - Read-only application container root, dropped Linux capabilities, `no-new-privileges`, health check, and separate Compose profile for optional connectors.
 - Basic contributor and security reporting guidance.
 
 ## Remaining work from the implementation plan
 
-- Publish the reviewed source to the existing public repository. GNU AGPL-3.0-or-later is selected and included; the initial push is the remaining publication step.
-- Running GitHub CI/CodeQL checks, dependency review, branch/tag rulesets, owner-only bypass configuration, beta/stable GHCR release channels, SBOM, checksums, and provenance. Baseline CI/CodeQL workflows, Dependabot configuration, and repository templates are staged locally but not pushed yet.
+- First hosted Pages, CI, and container publication workflow runs; confirm GHCR packages are public after the initial beta image is published.
+- Checksums for container releases, branch/tag rules for versioned release tags, and automated dependency-review enforcement.
 - Versioned database migrations and compatibility guarantees for upgrade/rollback.
 - Confirming data mount identity. Current readiness checks only that the configured path exists and is a directory.
 - Reconciliation for filesystem/database operations interrupted between metadata and file changes; durable trash recovery; mount-loss read-only mode; disk usage and storage quotas.
@@ -32,7 +35,9 @@ Updated: 2026-12-11. This file records current code, not the full product target
 
 - The empty public repository exists at `wmatewski/datilo`.
 - Private vulnerability reporting, Dependabot alerts/security updates, secret scanning, and secret scanning push protection are enabled.
-- Branch/ruleset and release settings require a default branch and published source; do not claim these are active yet.
+- `main` ruleset requires pull requests, one approval from someone other than the latest pusher, resolved review threads, passing CI, and prevents deletion/force-push. Repository admins have an always-bypass exception. Only users with repository write access can merge; current access is limited to the owner.
+- GitHub Pages is built and deployed by Actions. Verify its first deployment and repository Pages setting after enabling the workflow.
+- Beta and stable GHCR image workflows are configured. Verify package visibility and first successful images before advertising channel availability.
 
 ## Operational limits
 
