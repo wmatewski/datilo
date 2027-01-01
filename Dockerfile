@@ -5,7 +5,7 @@ RUN npm ci
 COPY web/ ./
 RUN npm run build
 
-FROM tailscale/tailscale:v1.106.4 AS tailscale-cli
+FROM tailscale/tailscale:v1.106.6 AS tailscale-cli
 
 FROM golang:1.27.4-alpine AS server-build
 WORKDIR /src
